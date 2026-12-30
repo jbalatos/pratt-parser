@@ -1,3 +1,4 @@
+#include <limits.h>
 #include <math.h>
 
 #include "run.h"
@@ -19,8 +20,7 @@ double run (ast_node *root) {
 		return - run(root->operand);
         break; case AST_COND:
 		cond = run(root->cond);
-		return fabs(cond - 1.0) < EPS
-			? run(root->then) : run(root->othw);
+		return fabs(cond) < EPS ? run(root->othw) : run(root->then);
         break; case AST_ADD:
 		lhs = run(root->lhs), rhs = run(root->rhs);
 		return lhs + rhs;
@@ -29,7 +29,7 @@ double run (ast_node *root) {
 		return lhs - rhs;
         break; case AST_MULT:
 		lhs = run(root->lhs), rhs = run(root->rhs);
-		return lhs + rhs;
+		return lhs * rhs;
         break; case AST_DIV:
 		lhs = run(root->lhs), rhs = run(root->rhs);
 		return lhs / rhs;
@@ -44,6 +44,8 @@ double run (ast_node *root) {
 }
 
 static double fact (double n) {
+	if (isnan(n)) return n;
+	if (n > LLONG_MAX) return nan("fact");
 	double ret = 1;
 	i64 lim = floor(n);
 	for (i64 i=2; i<=lim; ++i) ret *= i;

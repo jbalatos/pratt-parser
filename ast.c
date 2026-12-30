@@ -116,7 +116,10 @@ void print_ast (ast_node *node, i32 depth, const char *pref) {
 }
 
 static ast_node * parse_args (tok_input *in, token tok, ast_node *lhs, arena *perm) {
-	if (peek_token(in).tag == TOK_RIGHT_PAREN) return NULL;
+	if (peek_token(in).tag == TOK_RIGHT_PAREN) {
+		pop_token(in);
+		return NULL;
+	}
 	ast_node *head = parse_expr(in, perm, PREC_NONE);
 	ast_node **tail = &head->next;
 
@@ -124,9 +127,11 @@ static ast_node * parse_args (tok_input *in, token tok, ast_node *lhs, arena *pe
 		if (tok.tag != TOK_COMMA) error(tok, "Expected ,");
 		pop_token(in);
 		ast_node *node = parse_expr(in, perm, PREC_NONE);
+		node->next = NULL;
 		tail[0] = node;
 		tail = &node->next;
 	}
+	if ((tok = pop_token(in)).tag != TOK_RIGHT_PAREN) error(tok, "Expected )");
 	return head; (void)lhs;
 }
 
@@ -175,9 +180,8 @@ static ast_node * parse_fact (tok_input *in, token tok, ast_node *lhs, arena *pe
 static ast_node * parse_func (tok_input *in, token tok, ast_node *lhs, arena *perm) {
 	ast_node *ret = alloc(perm, ast_node);
 	ret->tag = AST_FUNC; ret->lhs = lhs;
-	ret->rhs = parse_args(in, pop_token(in), NULL, perm);
-	if ((tok = pop_token(in)).tag != TOK_RIGHT_PAREN) error(tok, "Expected )");
-	return ret;
+	ret->rhs = parse_args(in, tok, NULL, perm);
+	return ret; (void)(tok);
 }
 
 static ast_node * parse_group (tok_input *in, token tok, ast_node *lhs, arena *perm) {

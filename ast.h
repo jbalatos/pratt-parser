@@ -19,11 +19,9 @@ struct ast_node {
 		};
 		str_view var_name;
 		ast_node *operand;
-		struct {
-			double value;
-			ast_node *next;
-		};
+		double value;
 	};
+	ast_node *next;
 	ast_node_tag tag;
 };
 

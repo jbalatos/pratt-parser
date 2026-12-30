@@ -8,7 +8,7 @@ void * arena_push (arena *ar, i32 size, i32 align, i32 cnt) {
 	if (available < 0 or cnt > available / size) abort();
 	void *ret = ar->begin + padding;
 	ar->begin += padding + (i64)cnt * size;
-	return ret;
+	return memset(ret, 0, (i64)cnt * size);
 }
 
 char str_at (str_view s, i32 pos) {
